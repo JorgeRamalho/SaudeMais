@@ -1,10 +1,9 @@
 📌 ## Saúde Mais 🩺 - A melhor coisa da vida 
 
-🌐 ## Website Link do projeto online 
-https://saudemais-theta.vercel.app/
+🌐 ## Website Link do projeto online https://saudemais-theta.vercel.app/
 
 📂 ## Repositório
-https://github.com//JorgeRamalho/Saudemais
+https://github.com//JorgeRamalho/Saudemais.git
 
 💻 ## Tecnologias
 Html Css JavaScript React Typescript Node.js 
