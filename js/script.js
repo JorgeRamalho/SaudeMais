@@ -46,6 +46,7 @@ function initHeroCarousel() {
   function prev() { goTo(current - 1); }
 
   function startAutoplay() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     stopAutoplay();
     autoplayTimer = setInterval(next, INTERVAL);
   }
@@ -236,10 +237,23 @@ function initPlanSelection() {
 
 /* Form Validation & Submit */
 const API_URL = window.SAUDEMAIS_API_URL || 'http://localhost:3002';
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+function showFormError(errorEl, message) {
+  if (!errorEl) return;
+  errorEl.textContent = message;
+  errorEl.hidden = false;
+  errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 function initFormValidation() {
   const form = document.getElementById('formCadastro');
   const successMsg = document.getElementById('formSuccess');
+  const errorMsg = document.getElementById('formError');
+
+  form.querySelectorAll('input[type="file"]').forEach(fileInput => {
+    fileInput.addEventListener('change', () => validateFileField(fileInput));
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -249,6 +263,12 @@ function initFormValidation() {
     const submitBtn = form.querySelector('.btn-submit');
     const btnText = submitBtn.querySelector('.btn-text');
     const btnLoading = submitBtn.querySelector('.btn-loading');
+
+    if (errorMsg) {
+      errorMsg.hidden = true;
+      errorMsg.textContent = '';
+    }
+    successMsg.hidden = true;
 
     submitBtn.disabled = true;
     btnText.hidden = true;
@@ -285,7 +305,10 @@ function initFormValidation() {
         successMsg.hidden = true;
       }, 8000);
     } catch (error) {
-      alert(error.message || 'Não foi possível enviar o cadastro. Tente novamente.');
+      showFormError(
+        errorMsg,
+        error.message || 'Não foi possível enviar o cadastro. Tente novamente.',
+      );
     } finally {
       submitBtn.disabled = false;
       btnText.hidden = false;
@@ -309,6 +332,10 @@ function validateForm(form) {
     if (!validateField(field)) valid = false;
   });
 
+  form.querySelectorAll('input[type="file"]').forEach(field => {
+    if (field.files.length > 0 && !validateField(field)) valid = false;
+  });
+
   return valid;
 }
 
@@ -329,6 +356,37 @@ function validateField(field) {
     message = 'Telefone inválido.';
   } else if (field.id === 'cep' && field.value.replace(/\D/g, '').length !== 8) {
     message = 'CEP inválido.';
+  } else if (field.type === 'file' && field.files.length > 0) {
+    message = validateFileSize(field.files[0]);
+  }
+
+  if (message) {
+    field.classList.add('error');
+    group?.classList.add('error');
+    if (errorEl) errorEl.textContent = message;
+    return false;
+  }
+
+  field.classList.remove('error');
+  group?.classList.remove('error');
+  if (errorEl) errorEl.textContent = '';
+  return true;
+}
+
+function validateFileSize(file) {
+  if (file.size > MAX_FILE_SIZE) {
+    return 'Arquivo muito grande. Máximo: 5 MB.';
+  }
+  return '';
+}
+
+function validateFileField(field) {
+  const group = field.closest('.form-group');
+  const errorEl = group?.querySelector('.form-error');
+  let message = '';
+
+  if (field.files.length > 0) {
+    message = validateFileSize(field.files[0]);
   }
 
   if (message) {

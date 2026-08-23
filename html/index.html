@@ -4,14 +4,68 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Saúde Mais — Corretora de planos de saúde com atendimento humanizado, cobertura completa e os melhores descontos do mercado.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Saúde Mais">
+  <meta name="theme-color" content="#00786c">
+  <meta name="api-base" content="http://localhost:3000">
   <title>Saúde Mais | Planos de Saúde com Confiança e Cuidado</title>
+  <link rel="canonical" href="https://www.saudemais.com.br/html/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Saúde Mais">
+  <meta property="og:title" content="Saúde Mais | Planos de Saúde com Confiança e Cuidado">
+  <meta property="og:description" content="Corretora de planos de saúde com atendimento humanizado, cobertura completa e descontos exclusivos. Solicite sua cotação grátis.">
+  <meta property="og:url" content="https://www.saudemais.com.br/">
+  <meta property="og:image" content="https://www.saudemais.com.br/assets/images/hero-familia-1.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Saúde Mais | Planos de Saúde com Confiança e Cuidado">
+  <meta name="twitter:description" content="Corretora de planos de saúde com atendimento humanizado e descontos exclusivos.">
+  <meta name="twitter:image" content="https://www.saudemais.com.br/assets/images/hero-familia-1.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 52'><circle cx='24' cy='11' r='7' fill='%23fff'/><path d='M24 7.5v7M20.5 11h7' stroke='%2300786c' stroke-width='2.2' stroke-linecap='round'/><circle cx='24' cy='32' r='18' fill='%2300786c'/><text x='24' y='37' text-anchor='middle' fill='white' font-family='Arial' font-size='13' font-weight='700'>SM</text></svg>">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.saudemais.com.br/#organization",
+        "name": "Saúde Mais",
+        "url": "https://www.saudemais.com.br/",
+        "logo": "https://www.saudemais.com.br/assets/images/hero-familia-1.jpg",
+        "description": "Corretora de planos de saúde com atendimento humanizado e descontos exclusivos.",
+        "email": "contato@saudemais.com.br",
+        "telephone": "+55-11-99999-0000",
+        "areaServed": { "@type": "Country", "name": "Brasil" }
+      },
+      {
+        "@type": "InsuranceAgency",
+        "@id": "https://www.saudemais.com.br/#localbusiness",
+        "name": "Saúde Mais — Corretora de Planos de Saúde",
+        "url": "https://www.saudemais.com.br/",
+        "image": "https://www.saudemais.com.br/assets/images/hero-familia-1.jpg",
+        "telephone": "+55-11-99999-0000",
+        "email": "contato@saudemais.com.br",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "São Paulo",
+          "addressRegion": "SP",
+          "addressCountry": "BR"
+        },
+        "priceRange": "R$119–R$1099",
+        "parentOrganization": { "@id": "https://www.saudemais.com.br/#organization" }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a href="#conteudo-principal" class="skip-link">Ir para o conteúdo</a>
   <!-- Hero -->
   <section class="hero">
     <header class="header" id="topo">
@@ -39,6 +93,7 @@
           <li><a href="#planos">Planos</a></li>
           <li><a href="#coberturas">Coberturas</a></li>
           <li><a href="#depoimentos">Depoimentos</a></li>
+          <li><a href="#faq">FAQ</a></li>
           <li><a href="#cadastro" class="btn btn-sm">Cadastre-se</a></li>
         </ul>
         <button type="button" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
@@ -50,23 +105,35 @@
     <div class="hero-carousel" id="heroCarousel" aria-hidden="true">
       <div class="hero-carousel-track">
         <div class="hero-slide active" data-caption="Famílias protegidas" data-sub="Cuidado que abraça quem você ama">
-          <img src="../assets/images/hero-familia-1.jpg" alt="" width="1920" height="1080" loading="eager">
+          <picture>
+            <source srcset="../assets/images/hero-familia-1.webp" type="image/webp">
+            <img src="../assets/images/hero-familia-1.jpg" alt="Família sorrindo em ambiente acolhedor, representando proteção e cuidado com planos de saúde" width="1920" height="1080" loading="eager" fetchpriority="high">
+          </picture>
         </div>
         <div class="hero-slide" data-caption="Vida em família" data-sub="Saúde e tranquilidade no seu lar">
-          <img src="../assets/images/hero-familia-2.jpg" alt="" width="1920" height="1080" loading="lazy">
+          <picture>
+            <source srcset="../assets/images/hero-familia-2.webp" type="image/webp">
+            <img src="../assets/images/hero-familia-2.jpg" alt="Família reunida em casa, transmitindo tranquilidade e bem-estar" width="1920" height="1080" loading="lazy">
+          </picture>
         </div>
         <div class="hero-slide" data-caption="Bem-estar pleno" data-sub="Qualidade de vida para você e sua família">
-          <img src="../assets/images/hero-familia-4.jpg" alt="" width="1920" height="1080" loading="lazy">
+          <picture>
+            <source srcset="../assets/images/hero-familia-4.webp" type="image/webp">
+            <img src="../assets/images/hero-familia-4.jpg" alt="Pessoa em momento de bem-estar e qualidade de vida com acompanhamento de saúde" width="1920" height="1080" loading="lazy">
+          </picture>
         </div>
         <div class="hero-slide" data-caption="Cuidado desde cedo" data-sub="Proteção e acolhimento em todas as fases da vida">
-          <img src="../assets/images/hero-familia-5.jpg" alt="" width="1920" height="1080" loading="lazy">
+          <picture>
+            <source srcset="../assets/images/hero-familia-5.webp" type="image/webp">
+            <img src="../assets/images/hero-familia-5.jpg" alt="Cuidado familiar desde a infância, com proteção em todas as fases da vida" width="1920" height="1080" loading="lazy">
+          </picture>
         </div>
       </div>
     </div>
 
     <div class="hero-overlay" aria-hidden="true"></div>
 
-    <div class="container hero-inner">
+    <div class="container hero-inner" id="conteudo-principal">
       <div class="hero-content">
         <span class="badge">🏥 Corretora autorizada · Atendimento 24h</span>
         <h1>Cuidar de você é a nossa <em>missão</em></h1>
@@ -90,8 +157,8 @@
             <span><strong>100%</strong> transparente</span>
           </div>
         </div>
-        <div class="hero-caption">
-          <span class="hero-caption-icon">💚</span>
+        <div class="hero-caption" aria-live="polite" aria-atomic="true">
+          <span class="hero-caption-icon" aria-hidden="true">💚</span>
           <div>
             <p><strong id="heroCardTitle">Famílias protegidas</strong></p>
             <p class="hero-caption-sub" id="heroCardSub">Cuidado que abraça quem você ama</p>
@@ -352,10 +419,59 @@
         </article>
       </div>
       <div class="galeria-satisfacao">
-        <img src="../assets/images/hero-familia-1.jpg" alt="Família feliz e saudável" width="400" height="300" loading="lazy">
-        <img src="../assets/images/hero-familia-2.jpg" alt="Família em ambiente acolhedor" width="400" height="300" loading="lazy">
-        <img src="../assets/images/hero-familia-4.jpg" alt="Paciente tranquilo e saudável" width="400" height="300" loading="lazy">
-        <img src="../assets/images/hero-familia-5.jpg" alt="Cuidado e bem-estar familiar" width="400" height="300" loading="lazy">
+        <picture>
+          <source srcset="../assets/images/hero-familia-1.webp" type="image/webp">
+          <img src="../assets/images/hero-familia-1.jpg" alt="Família feliz e saudável" width="400" height="300" loading="lazy">
+        </picture>
+        <picture>
+          <source srcset="../assets/images/hero-familia-2.webp" type="image/webp">
+          <img src="../assets/images/hero-familia-2.jpg" alt="Família em ambiente acolhedor" width="400" height="300" loading="lazy">
+        </picture>
+        <picture>
+          <source srcset="../assets/images/hero-familia-4.webp" type="image/webp">
+          <img src="../assets/images/hero-familia-4.jpg" alt="Paciente tranquilo e saudável" width="400" height="300" loading="lazy">
+        </picture>
+        <picture>
+          <source srcset="../assets/images/hero-familia-5.webp" type="image/webp">
+          <img src="../assets/images/hero-familia-5.jpg" alt="Cuidado e bem-estar familiar" width="400" height="300" loading="lazy">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Dúvidas frequentes</span>
+        <h2>Perguntas <em>frequentes</em></h2>
+        <p>Respostas rápidas sobre planos, cobertura e como contratar com a Saúde Mais.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Como funciona a cotação gratuita?</summary>
+          <p>Você preenche o formulário de cadastro com seus dados e plano de interesse. Nossa equipe analisa seu perfil e entra em contato em até 24 horas com propostas personalizadas — sem compromisso e sem custo.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Qual a diferença entre os planos Bronze, Prata e Ouro?</summary>
+          <p>O Bronze oferece cobertura básica com rede regional. O Prata amplia com exames de imagem e fisioterapia. O Ouro inclui internação, cirurgias e pronto atendimento 24h — ideal para famílias que buscam cobertura completa.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Posso incluir dependentes no plano?</summary>
+          <p>Sim. Ao solicitar sua cotação, informe no campo de observações quantos dependentes deseja incluir e suas idades. Nossa equipe montará a proposta com os valores atualizados para toda a família.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Existe carência para usar o plano?</summary>
+          <p>As carências seguem as regras da ANS e variam conforme o tipo de procedimento e a operadora escolhida. Nossa equipe explica todos os prazos de forma transparente antes da contratação.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Meus dados estão seguros?</summary>
+          <p>Sim. Seguimos a LGPD (Lei Geral de Proteção de Dados). Seus dados são usados exclusivamente para elaborar sua proposta e não são compartilhados com terceiros sem autorização. Consulte nossa <a href="privacidade.html">Política de Privacidade</a>.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Atendem empresas com poucos colaboradores?</summary>
+          <p>Sim. O Plano Empresarial é indicado a partir de 3 colaboradores, com gestor de benefícios dedicado e condições especiais para PMEs.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -498,7 +614,7 @@
 
         <div class="form-group form-check">
           <input type="checkbox" id="lgpd" name="lgpd" required>
-          <label for="lgpd">Li e concordo com a <a href="#">Política de Privacidade</a> e autorizo o uso dos meus dados conforme a LGPD. *</label>
+          <label for="lgpd">Li e concordo com a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados conforme a LGPD. *</label>
           <span class="form-error"></span>
         </div>
 
@@ -506,6 +622,8 @@
           <span class="btn-text">Enviar cadastro</span>
           <span class="btn-loading" hidden>Enviando...</span>
         </button>
+
+        <div class="form-submit-error" id="formError" hidden role="alert"></div>
 
         <div class="form-success" id="formSuccess" hidden>
           <span class="success-icon">✅</span>
@@ -542,10 +660,18 @@
           <div class="footer-social">
             <span class="footer-social-label">Redes sociais</span>
             <div class="social-links">
-              <a href="#" aria-label="Instagram">📷</a>
-              <a href="#" aria-label="Facebook">📘</a>
-              <a href="#" aria-label="LinkedIn">💼</a>
-              <a href="https://wa.me/5511999990000" aria-label="WhatsApp" target="_blank" rel="noopener">💬</a>
+              <a href="https://www.instagram.com/saudemais" aria-label="Instagram da Saúde Mais" target="_blank" rel="noopener noreferrer">
+                <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+              </a>
+              <a href="https://www.facebook.com/saudemais" aria-label="Facebook da Saúde Mais" target="_blank" rel="noopener noreferrer">
+                <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/company/saudemais" aria-label="LinkedIn da Saúde Mais" target="_blank" rel="noopener noreferrer">
+                <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 114.126 0 2.063 2.063 0 01-2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              </a>
+              <a href="https://wa.me/5511999990000" aria-label="WhatsApp da Saúde Mais" target="_blank" rel="noopener noreferrer">
+                <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              </a>
             </div>
           </div>
           <p class="footer-brand-desc">Corretora de planos de saúde comprometida com a sua tranquilidade e bem-estar.</p>
@@ -558,7 +684,9 @@
             <li><a href="#planos">Planos</a></li>
             <li><a href="#coberturas">Coberturas</a></li>
             <li><a href="#depoimentos">Depoimentos</a></li>
+            <li><a href="#faq">Perguntas frequentes</a></li>
             <li><a href="#cadastro">Cadastro</a></li>
+            <li><a href="privacidade.html">Política de Privacidade</a></li>
           </ul>
         </nav>
 
@@ -591,7 +719,7 @@
     <div class="footer-bottom">
       <div class="container footer-bottom-inner">
         <p>&copy; 2026 Saúde Mais — Corretora de Planos de Saúde. Todos os direitos reservados.</p>
-        <p>CNPJ: 00.000.000/0001-00 · Registro ANS: 000000</p>
+        <p>CNPJ: 00.000.000/0001-00 · Registro ANS: 000000 · <a href="privacidade.html">Política de Privacidade</a></p>
       </div>
     </div>
   </footer>
@@ -602,6 +730,62 @@
     </svg>
   </a>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Como funciona a cotação gratuita?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Você preenche o formulário de cadastro com seus dados e plano de interesse. Nossa equipe analisa seu perfil e entra em contato em até 24 horas com propostas personalizadas — sem compromisso e sem custo."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Qual a diferença entre os planos Bronze, Prata e Ouro?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O Bronze oferece cobertura básica com rede regional. O Prata amplia com exames de imagem e fisioterapia. O Ouro inclui internação, cirurgias e pronto atendimento 24h."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Posso incluir dependentes no plano?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Ao solicitar sua cotação, informe no campo de observações quantos dependentes deseja incluir e suas idades."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Existe carência para usar o plano?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "As carências seguem as regras da ANS e variam conforme o tipo de procedimento e a operadora escolhida."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Meus dados estão seguros?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Seguimos a LGPD. Seus dados são usados exclusivamente para elaborar sua proposta e não são compartilhados com terceiros sem autorização."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Atendem empresas com poucos colaboradores?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. O Plano Empresarial é indicado a partir de 3 colaboradores, com gestor de benefícios dedicado."
+        }
+      }
+    ]
+  }
+  </script>
   <script src="../js/script.js"></script>
 </body>
 </html>
