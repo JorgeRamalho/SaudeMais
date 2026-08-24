@@ -1,0 +1,12 @@
+{
+  "name": "saudemais-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:cadastro-paralelo": "node cadastro-paralelo.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.0"
+  }
+}
