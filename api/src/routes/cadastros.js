@@ -5,7 +5,17 @@ import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { query } from "../db.js";
-import { buildProtocolo } from "../utils/protocolo.js";
+import {
+  EMAIL_SERVICE_API_KEY,
+  EMAIL_SERVICE_APP,
+  EMAIL_SERVICE_URL,
+} from "../config/env.js";
+import { sendTemplateEmail } from "../../../../infra/api-contract/email-client.js";
+import {
+  buildProtocolo,
+  buildSubmissionError,
+  buildSubmissionSuccess,
+} from "../../../../infra/api-contract/submission-response.js";
 
 const router = Router();
 
@@ -102,10 +112,13 @@ router.post(
     const parsed = cadastroFieldsSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      return res.status(400).json({
-        message: "Dados inválidos. Revise o formulário de cadastro.",
-        errors: parsed.error.flatten().fieldErrors,
-      });
+      return res.status(400).json(
+        buildSubmissionError({
+          message: "Dados inválidos. Revise o formulário de cadastro.",
+          code: "VALIDATION_ERROR",
+          errors: parsed.error.flatten().fieldErrors,
+        })
+      );
     }
 
     const data = parsed.data;
@@ -155,15 +168,55 @@ router.post(
         await saveDocumento(cadastro.id, "comprovante", files.docComprovante[0]);
       }
 
-      return res.status(201).json({
+      const successPayload = {
         id: cadastro.id,
         protocolo: cadastro.protocolo,
-        created_at: cadastro.created_at,
-        message: "Cadastro enviado com sucesso.",
-      });
+        createdAt: cadastro.created_at,
+      };
+
+      try {
+        await sendTemplateEmail({
+          baseUrl: EMAIL_SERVICE_URL,
+          apiKey: EMAIL_SERVICE_API_KEY,
+          app: EMAIL_SERVICE_APP,
+          to: data.email.toLowerCase(),
+          template: "cadastro-confirmacao",
+          variables: {
+            nome: data.nome,
+            protocolo: cadastro.protocolo,
+            plano: data.plano,
+          },
+        });
+
+        return res.status(201).json(
+          buildSubmissionSuccess({
+            ...successPayload,
+            message:
+              "Cadastro enviado com sucesso. Enviamos uma confirmação para o seu e-mail.",
+          })
+        );
+      } catch (emailError) {
+        console.error("Erro ao enviar e-mail de confirmação:", emailError);
+
+        return res.status(201).json(
+          buildSubmissionSuccess({
+            ...successPayload,
+            message:
+              "Cadastro enviado com sucesso. Não foi possível enviar o e-mail de confirmação.",
+            meta: {
+              protocolo: cadastro.protocolo,
+            },
+          })
+        );
+      }
     } catch (error) {
       console.error("Erro ao salvar cadastro:", error);
-      return res.status(500).json({ message: "Erro interno ao salvar o cadastro." });
+      return res.status(500).json(
+        buildSubmissionError({
+          message: "Erro interno ao salvar o cadastro.",
+          code: "INTERNAL_ERROR",
+        })
+      );
     }
   }
 );
