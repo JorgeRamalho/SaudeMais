@@ -10,12 +10,12 @@ import {
   EMAIL_SERVICE_APP,
   EMAIL_SERVICE_URL,
 } from "../config/env.js";
-import { sendTemplateEmail } from "../../../../infra/api-contract/email-client.js";
+import { sendTemplateEmail } from "@filhao/api-contract/email-client";
 import {
   buildProtocolo,
   buildSubmissionError,
   buildSubmissionSuccess,
-} from "../../../../infra/api-contract/submission-response.js";
+} from "@filhao/api-contract/submission-response";
 
 const router = Router();
 

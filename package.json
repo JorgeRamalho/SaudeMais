@@ -2,10 +2,12 @@
   "name": "saudemais",
   "private": true,
   "scripts": {
-    "infra:up": "docker compose -f ../infra/docker-compose.yml up -d --build",
+    "infra:ensure": "node scripts/ensure-infra.mjs",
+    "infra:up": "node scripts/ensure-infra.mjs && docker compose -f ../infra/docker-compose.yml up -d --build",
     "infra:down": "docker compose -f ../infra/docker-compose.yml down",
-    "db:up": "docker compose -f ../infra/docker-compose.yml up -d db",
+    "db:up": "node scripts/ensure-infra.mjs && docker compose -f ../infra/docker-compose.yml up -d db",
     "db:down": "docker compose -f ../infra/docker-compose.yml down",
+    "api:install": "cd api && npm install",
     "api:dev": "cd api && npm run dev"
   }
 }

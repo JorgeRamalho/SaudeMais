@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "preinstall": "node ../scripts/ensure-infra.mjs",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "db:up": "docker compose -f ../../infra/postgres/docker-compose.yml up -d",
-    "db:down": "docker compose -f ../../infra/postgres/docker-compose.yml down"
+    "db:up": "docker compose -f ../../infra/docker-compose.yml up -d db",
+    "db:down": "docker compose -f ../../infra/docker-compose.yml down"
   },
   "dependencies": {
+    "@filhao/api-contract": "file:../../infra/api-contract",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
