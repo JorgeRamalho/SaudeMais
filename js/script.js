@@ -235,6 +235,8 @@ function initPlanSelection() {
 }
 
 /* Form Validation & Submit */
+const API_URL = window.SAUDEMAIS_API_URL || 'http://localhost:3002';
+
 function initFormValidation() {
   const form = document.getElementById('formCadastro');
   const successMsg = document.getElementById('formSuccess');
@@ -252,24 +254,43 @@ function initFormValidation() {
     btnText.hidden = true;
     btnLoading.hidden = false;
 
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    try {
+      const formData = new FormData(form);
+      formData.set('cpf', formData.get('cpf').replace(/\D/g, ''));
+      formData.set('telefone', formData.get('telefone').replace(/\D/g, ''));
+      formData.set('cep', formData.get('cep').replace(/\D/g, ''));
+      formData.set('lgpd', document.getElementById('lgpd').checked ? 'true' : 'false');
 
-    form.querySelectorAll('.form-group:not(.form-check)').forEach(group => {
-      const input = group.querySelector('input, select, textarea');
-      if (input && input.type !== 'file') input.value = '';
-    });
+      const response = await fetch(`${API_URL}/api/cadastros`, {
+        method: 'POST',
+        body: formData,
+      });
 
-    form.querySelector('#lgpd').checked = false;
-    submitBtn.disabled = false;
-    btnText.hidden = false;
-    btnLoading.hidden = true;
-    successMsg.hidden = false;
+      const data = await response.json().catch(() => ({}));
 
-    successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!response.ok) {
+        throw new Error(data.message || 'Erro ao enviar cadastro.');
+      }
 
-    setTimeout(() => {
-      successMsg.hidden = true;
-    }, 8000);
+      form.querySelectorAll('.form-group:not(.form-check)').forEach(group => {
+        const input = group.querySelector('input, select, textarea');
+        if (input && input.type !== 'file') input.value = '';
+      });
+
+      form.querySelector('#lgpd').checked = false;
+      successMsg.hidden = false;
+      successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      setTimeout(() => {
+        successMsg.hidden = true;
+      }, 8000);
+    } catch (error) {
+      alert(error.message || 'Não foi possível enviar o cadastro. Tente novamente.');
+    } finally {
+      submitBtn.disabled = false;
+      btnText.hidden = false;
+      btnLoading.hidden = true;
+    }
   });
 
   form.querySelectorAll('input, select, textarea').forEach(field => {
