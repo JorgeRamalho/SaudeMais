@@ -94,7 +94,8 @@
           <li><a href="#coberturas">Coberturas</a></li>
           <li><a href="#depoimentos">Depoimentos</a></li>
           <li><a href="#faq">FAQ</a></li>
-          <li><a href="#cadastro" class="btn btn-sm">Cadastre-se</a></li>
+          <li><a href="#cadastro" class="btn btn-sm btn-nav-cadastro">Cadastre-se</a></li>
+          <li><a href="#entrar" class="btn btn-sm btn-nav-entrar">Entrar</a></li>
         </ul>
         <button type="button" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -476,6 +477,42 @@
     </div>
   </section>
 
+  <!-- Entrar -->
+  <section class="section entrar" id="entrar">
+    <div class="container entrar-wrap">
+      <div class="section-header">
+        <span class="section-tag">Área do cliente</span>
+        <h2>Já tem cadastro? <em>Entre</em></h2>
+        <p>Acesse sua conta para acompanhar sua proposta e dados de plano.</p>
+      </div>
+
+      <form class="form-entrar" id="formEntrar" novalidate>
+        <div class="form-group form-full">
+          <label for="loginEmail">E-mail *</label>
+          <input type="email" id="loginEmail" name="loginEmail" required placeholder="seu@email.com" autocomplete="email">
+          <span class="form-error"></span>
+        </div>
+        <div class="form-group form-full">
+          <label for="loginSenha">Senha *</label>
+          <input type="password" id="loginSenha" name="loginSenha" required minlength="8" placeholder="Sua senha" autocomplete="current-password">
+          <span class="form-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-submit">
+          <span class="btn-text">Entrar</span>
+          <span class="btn-loading" hidden>Entrando...</span>
+        </button>
+
+        <div class="form-submit-error" id="loginError" hidden role="alert"></div>
+
+        <p class="entrar-footer">
+          Ainda não tem conta?
+          <a href="#cadastro">Cadastre-se gratuitamente</a>
+        </p>
+      </form>
+    </div>
+  </section>
+
   <!-- Cadastro -->
   <section class="section cadastro" id="cadastro">
     <div class="container cadastro-wrap">
@@ -508,7 +545,8 @@
         <div class="form-row">
           <div class="form-group">
             <label for="nascimento">Data de nascimento *</label>
-            <input type="date" id="nascimento" name="nascimento" required>
+            <input type="text" id="nascimento" name="nascimento" required placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="bday" aria-describedby="nascimento-formato">
+            <small id="nascimento-formato">Dia, mês e ano. Exemplo: 27/11/1990</small>
             <span class="form-error"></span>
           </div>
           <div class="form-group">
@@ -536,6 +574,20 @@
           <div class="form-group">
             <label for="telefone">Telefone / WhatsApp *</label>
             <input type="tel" id="telefone" name="telefone" required placeholder="(00) 00000-0000" maxlength="15" autocomplete="tel">
+            <span class="form-error"></span>
+          </div>
+        </div>
+
+        <h3>Senha de acesso</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="senha">Senha *</label>
+            <input type="password" id="senha" name="senha" required minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="confirmarSenha">Confirmar senha *</label>
+            <input type="password" id="confirmarSenha" name="confirmarSenha" required minlength="8" placeholder="Repita a senha" autocomplete="new-password">
             <span class="form-error"></span>
           </div>
         </div>

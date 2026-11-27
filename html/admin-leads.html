@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="api-base" content="http://localhost:3000" />
+  <title>Saúde Mais — Admin Leads</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border-bottom: 1px solid #ddd; padding: 0.75rem; text-align: left; }
+    .toolbar { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+    input, select, button { padding: 0.5rem 0.75rem; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Leads — Saúde Mais</h1>
+  <div class="toolbar">
+    <label>API Base <input id="apiBase" type="url" value="http://localhost:3000" style="width: 280px;" /></label>
+    <label>E-mail <input id="email" type="email" /></label>
+    <label>Senha <input id="password" type="password" /></label>
+    <button id="loginBtn" type="button">Entrar</button>
+    <button id="loadBtn" type="button" disabled>Carregar leads</button>
+  </div>
+  <p id="status" class="error" hidden></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>E-mail</th>
+        <th>Plano</th>
+        <th>Cidade</th>
+        <th>LGPD</th>
+        <th>Documentos</th>
+        <th>Status</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    let token = localStorage.getItem('saudemais_admin_token') || '';
+
+    const statusEl = document.getElementById('status');
+    const rowsEl = document.getElementById('rows');
+    const loadBtn = document.getElementById('loadBtn');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function formatDocuments(documents) {
+      if (!Array.isArray(documents) || documents.length === 0) return '—';
+      return documents.map((document) => {
+        const label = escapeHtml(document.file_name || document.doc_type || 'arquivo');
+        const url = escapeHtml(document.file_url || '');
+        return url ? `<a href="${url}" target="_blank" rel="noopener">${label}</a>` : label;
+      }).join(', ');
+    }
+
+    function apiBase() {
+      return document.getElementById('apiBase').value.replace(/\/$/, '');
+    }
+
+    function showError(message) {
+      statusEl.hidden = !message;
+      statusEl.textContent = message || '';
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      showError('');
+      const response = await fetch(`${apiBase()}/api/v1/auth/signin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          app_id: 'saudemais',
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        showError(data.error?.message || 'Falha no login');
+        return;
+      }
+      token = data.token;
+      localStorage.setItem('saudemais_admin_token', token);
+      loadBtn.disabled = false;
+      showError('Login OK');
+    });
+
+    async function loadLeads() {
+      showError('');
+      const response = await fetch(`${apiBase()}/api/v1/saudemais/leads`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'X-App-Id': 'saudemais',
+        },
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        showError(data.error?.message || 'Falha ao carregar leads');
+        return;
+      }
+      rowsEl.innerHTML = data.map((lead) => `
+        <tr>
+          <td>${escapeHtml(lead.full_name)}</td>
+          <td>${escapeHtml(lead.email)}</td>
+          <td>${escapeHtml(lead.plan_type || '-')}</td>
+          <td>${escapeHtml([lead.city, lead.state].filter(Boolean).join('/') || '—')}</td>
+          <td>${lead.lgpd_accepted ? 'sim' : 'não'}</td>
+          <td>${formatDocuments(lead.documents)}</td>
+          <td>${escapeHtml(lead.status)}</td>
+          <td>
+            <select data-id="${lead.id}" class="status-select">
+              ${['pending','contacted','qualified','converted','rejected'].map((s) =>
+                `<option value="${s}" ${s === lead.status ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <button type="button" data-save="${lead.id}">Salvar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    loadBtn.addEventListener('click', loadLeads);
+
+    rowsEl.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-save]');
+      if (!button) return;
+      const id = button.getAttribute('data-save');
+      const select = rowsEl.querySelector(`select[data-id="${id}"]`);
+      const response = await fetch(`${apiBase()}/api/v1/saudemais/leads/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          'X-App-Id': 'saudemais',
+        },
+        body: JSON.stringify({ status: select.value }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        showError(data.error?.message || 'Falha ao atualizar');
+        return;
+      }
+      showError('Lead atualizado');
+    });
+
+    if (token) loadBtn.disabled = false;
+  </script>
+</body>
+</html>

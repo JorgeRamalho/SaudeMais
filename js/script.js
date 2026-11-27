@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCepLookup();
   initPlanSelection();
   initFormValidation();
+  initLoginForm();
 });
 
 /* Hero Carousel */
@@ -153,9 +154,14 @@ function initMasks() {
   const cpf = document.getElementById('cpf');
   const telefone = document.getElementById('telefone');
   const cep = document.getElementById('cep');
+  const nascimento = document.getElementById('nascimento');
 
   cpf.addEventListener('input', (e) => {
     e.target.value = maskCPF(e.target.value);
+  });
+
+  nascimento.addEventListener('input', (e) => {
+    e.target.value = maskBirthDate(e.target.value);
   });
 
   telefone.addEventListener('input', (e) => {
@@ -165,6 +171,40 @@ function initMasks() {
   cep.addEventListener('input', (e) => {
     e.target.value = maskCEP(e.target.value);
   });
+}
+
+function maskBirthDate(value) {
+  const iso = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+function birthDateToIso(value) {
+  const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return '';
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+function isValidBirthDate(value) {
+  const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return false;
+
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return date.getFullYear() === year
+    && date.getMonth() === month - 1
+    && date.getDate() === day
+    && year >= 1900
+    && date <= today;
 }
 
 function maskCPF(value) {
@@ -236,8 +276,47 @@ function initPlanSelection() {
 }
 
 /* Form Validation & Submit */
-const API_URL = window.SAUDEMAIS_API_URL || 'http://localhost:3002';
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const DEFAULT_API_BASE = 'http://localhost:3000';
+
+function getApiBase() {
+  if (typeof window !== 'undefined' && window.SAUDEMAIS_API_BASE) {
+    return String(window.SAUDEMAIS_API_BASE).replace(/\/$/, '');
+  }
+
+  const meta = document.querySelector('meta[name="api-base"]');
+  const content = meta?.getAttribute('content')?.trim();
+  return (content || DEFAULT_API_BASE).replace(/\/$/, '');
+}
+
+function leadErrorMessage(data, status) {
+  const code = data?.error?.code;
+  const messages = {
+    INVALID_CPF: 'CPF inválido.',
+    INVALID_PASSWORD: 'A senha deve ter no mínimo 8 caracteres.',
+    LGPD_REQUIRED: 'Você precisa aceitar a Política de Privacidade.',
+    INVALID_MIME: 'Tipo de arquivo não permitido. Use PDF, JPG ou PNG.',
+    FILE_TOO_LARGE: 'Arquivo muito grande. Máximo: 5 MB.',
+    RATE_LIMITED: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+  };
+  if (code && messages[code]) return messages[code];
+  if (status === 400) return 'Dados inválidos. Revise o formulário de cadastro.';
+  if (status >= 500) return 'Não foi possível salvar o cadastro agora. Tente novamente em instantes.';
+  return data?.error?.message || data?.message || 'Não foi possível enviar o cadastro. Tente novamente.';
+}
+
+function leadSuccessMessage(data) {
+  const reference = data?.id ? ` Referência: ${data.id}.` : '';
+  let access = '';
+  if (data?.account === 'created') {
+    access = ' Seu acesso foi criado com este e-mail e senha.';
+  } else if (data?.account === 'existing') {
+    access = ' Este e-mail já possui acesso; a senha anterior continua valendo.';
+  } else if (data?.account === 'failed') {
+    access = ' Não foi possível criar o acesso agora. Se você já tem senha, use Entrar.';
+  }
+  return `Nossa equipe entrará em contato em breve.${reference}${access}`;
+}
 
 function showFormError(errorEl, message) {
   if (!errorEl) return;
@@ -276,12 +355,14 @@ function initFormValidation() {
 
     try {
       const formData = new FormData(form);
-      formData.set('cpf', formData.get('cpf').replace(/\D/g, ''));
-      formData.set('telefone', formData.get('telefone').replace(/\D/g, ''));
-      formData.set('cep', formData.get('cep').replace(/\D/g, ''));
+      formData.set('nascimento', birthDateToIso(String(formData.get('nascimento') || '')));
+      formData.set('cpf', String(formData.get('cpf') || '').replace(/\D/g, ''));
+      formData.set('telefone', String(formData.get('telefone') || '').replace(/\D/g, ''));
+      formData.set('cep', String(formData.get('cep') || '').replace(/\D/g, ''));
       formData.set('lgpd', document.getElementById('lgpd').checked ? 'true' : 'false');
+      formData.delete('confirmarSenha');
 
-      const response = await fetch(`${API_URL}/api/cadastros`, {
+      const response = await fetch(`${getApiBase()}/api/v1/leads`, {
         method: 'POST',
         body: formData,
       });
@@ -289,25 +370,36 @@ function initFormValidation() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || 'Erro ao enviar cadastro.');
+        throw new Error(leadErrorMessage(data, response.status));
+      }
+
+      if (data.token) {
+        localStorage.setItem('saudemais_token', data.token);
       }
 
       form.querySelectorAll('.form-group:not(.form-check)').forEach(group => {
         const input = group.querySelector('input, select, textarea');
         if (input && input.type !== 'file') input.value = '';
       });
+      form.querySelectorAll('input[type="file"]').forEach(input => {
+        input.value = '';
+      });
 
       form.querySelector('#lgpd').checked = false;
+      const successCopy = successMsg.querySelector('p');
+      if (successCopy) {
+        successCopy.textContent = leadSuccessMessage(data);
+      }
       successMsg.hidden = false;
       successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      setTimeout(() => {
-        successMsg.hidden = true;
-      }, 8000);
     } catch (error) {
+      const raw = error?.message || '';
+      const offline = raw === 'Failed to fetch' || raw === 'NetworkError when attempting to fetch resource.';
       showFormError(
         errorMsg,
-        error.message || 'Não foi possível enviar o cadastro. Tente novamente.',
+        offline
+          ? 'Servidor indisponível. Verifique se a API está no ar.'
+          : (raw || 'Não foi possível enviar o cadastro. Tente novamente.'),
       );
     } finally {
       submitBtn.disabled = false;
@@ -317,6 +409,94 @@ function initFormValidation() {
   });
 
   form.querySelectorAll('input, select, textarea').forEach(field => {
+    field.addEventListener('blur', () => validateField(field));
+    field.addEventListener('input', () => {
+      if (field.classList.contains('error')) validateField(field);
+      if (field.id === 'senha') {
+        const confirm = document.getElementById('confirmarSenha');
+        if (confirm?.value) validateField(confirm);
+      }
+    });
+  });
+}
+
+function initLoginForm() {
+  const form = document.getElementById('formEntrar');
+  if (!form) return;
+
+  const errorMsg = document.getElementById('loginError');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (!validateForm(form)) return;
+
+    const submitBtn = form.querySelector('.btn-submit');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoading = submitBtn.querySelector('.btn-loading');
+
+    if (errorMsg) {
+      errorMsg.hidden = true;
+      errorMsg.textContent = '';
+    }
+
+    submitBtn.disabled = true;
+    btnText.hidden = true;
+    btnLoading.hidden = false;
+
+    const resetSubmitState = () => {
+      submitBtn.disabled = false;
+      btnText.hidden = false;
+      btnLoading.hidden = true;
+    };
+
+    try {
+      const response = await fetch(`${getApiBase()}/api/v1/auth/signin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value.trim(),
+          password: document.getElementById('loginSenha').value,
+          app_id: 'saudemais',
+        }),
+      });
+
+      let body = null;
+      try {
+        body = await response.json();
+      } catch {
+        body = null;
+      }
+
+      if (response.ok && body?.token) {
+        localStorage.setItem('saudemais_token', body.token);
+        form.reset();
+        resetSubmitState();
+        if (errorMsg) {
+          errorMsg.hidden = false;
+          errorMsg.className = 'form-success-inline';
+          errorMsg.textContent = 'Login realizado com sucesso! Bem-vindo de volta.';
+        }
+        return;
+      }
+
+      if (errorMsg) {
+        errorMsg.className = 'form-submit-error';
+        errorMsg.hidden = false;
+        errorMsg.textContent = body?.error?.message || 'E-mail ou senha incorretos. Tente novamente.';
+      }
+      resetSubmitState();
+    } catch {
+      if (errorMsg) {
+        errorMsg.className = 'form-submit-error';
+        errorMsg.hidden = false;
+        errorMsg.textContent = 'Servidor indisponível. Tente novamente em instantes.';
+      }
+      resetSubmitState();
+    }
+  });
+
+  form.querySelectorAll('input').forEach(field => {
     field.addEventListener('blur', () => validateField(field));
     field.addEventListener('input', () => {
       if (field.classList.contains('error')) validateField(field);
@@ -348,6 +528,8 @@ function validateField(field) {
     if (!field.checked) message = 'Você precisa aceitar os termos.';
   } else if (!field.value.trim()) {
     message = 'Este campo é obrigatório.';
+  } else if (field.id === 'nascimento' && !isValidBirthDate(field.value)) {
+    message = 'Data inválida. Use dia/mês/ano, como 27/11/1990.';
   } else if (field.id === 'cpf' && !isValidCPF(field.value)) {
     message = 'CPF inválido.';
   } else if (field.id === 'email' && !isValidEmail(field.value)) {
@@ -356,6 +538,17 @@ function validateField(field) {
     message = 'Telefone inválido.';
   } else if (field.id === 'cep' && field.value.replace(/\D/g, '').length !== 8) {
     message = 'CEP inválido.';
+  } else if (field.id === 'senha' && field.value.length < 8) {
+    message = 'A senha deve ter no mínimo 8 caracteres.';
+  } else if (field.id === 'confirmarSenha') {
+    const senha = document.getElementById('senha')?.value ?? '';
+    if (field.value.length < 8) {
+      message = 'A senha deve ter no mínimo 8 caracteres.';
+    } else if (field.value !== senha) {
+      message = 'As senhas não coincidem.';
+    }
+  } else if (field.id === 'loginSenha' && field.value.length < 8) {
+    message = 'A senha deve ter no mínimo 8 caracteres.';
   } else if (field.type === 'file' && field.files.length > 0) {
     message = validateFileSize(field.files[0]);
   }

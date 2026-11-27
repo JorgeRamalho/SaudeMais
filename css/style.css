@@ -214,6 +214,46 @@ em {
   font-size: 0.875rem;
 }
 
+.btn-nav-cadastro {
+  background: var(--gradient-primary);
+  color: #fff;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-nav-cadastro:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-nav-entrar {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.btn-nav-entrar:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-color: #fff;
+}
+
+.header.scrolled .btn-nav-cadastro {
+  color: #fff;
+}
+
+.header.scrolled .btn-nav-entrar {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.header.scrolled .btn-nav-entrar:hover {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+}
+
 /* Header */
 .header {
   position: absolute;
@@ -306,7 +346,7 @@ em {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 28px;
   list-style: none;
 }
 
@@ -1017,6 +1057,43 @@ em {
   background: var(--gradient-hero);
 }
 
+/* Entrar */
+.entrar {
+  background: var(--color-bg-white);
+}
+
+.entrar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.entrar-wrap .section-header {
+  margin-bottom: 40px;
+}
+
+.form-entrar {
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-bg-white);
+  padding: 40px 48px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-border);
+}
+
+.entrar-footer {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.entrar-footer a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .cadastro-wrap {
   display: flex;
   flex-direction: column;
@@ -1150,11 +1227,21 @@ em {
 .form-submit-error {
   margin-top: 16px;
   padding: 14px 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: rgba(231, 76, 60, 0.1);
   color: #c0392b;
   font-size: 0.9rem;
-  line-height: 1.4;
+  text-align: center;
+}
+
+.form-success-inline {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(2, 195, 154, 0.1);
+  color: var(--color-primary-dark);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 .form-success {
@@ -1561,7 +1648,7 @@ em {
   }
 
   .nav-links.open {
-    max-height: 420px;
+    max-height: 520px;
     padding: 20px 24px 24px;
     opacity: 1;
     visibility: visible;
@@ -1597,6 +1684,8 @@ em {
   .galeria-satisfacao { grid-template-columns: repeat(2, 1fr); }
 
   .cadastro-wrap .form-cadastro { padding: 28px 20px; max-width: 100%; overflow-x: hidden; }
+
+  .form-entrar { padding: 28px 24px; }
 
   .form-group { min-width: 0; max-width: 100%; }
 
