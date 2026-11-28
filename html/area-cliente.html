@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="api-base" content="http://localhost:3000">
+  <title>Área do cliente | Saúde Mais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=voltar-site">
+</head>
+<body class="portal-page">
+  <header class="portal-bar">
+    <a href="index.html" class="logo" id="voltarSite">
+      <span class="logo-text">
+        <strong>Saúde Mais</strong>
+        <small>Área do cliente</small>
+      </span>
+    </a>
+    <div class="portal-bar-acoes">
+      <p class="portal-nota">Você está conectado neste site.</p>
+      <div class="portal-bar-botoes">
+        <a href="index.html" class="btn btn-ghost btn-sm" id="painelVoltarSite">Voltar ao site</a>
+        <button type="button" class="btn btn-outline btn-sm" id="painelSair">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <div id="painelCliente" class="painel-cliente">
+      <p id="painelCarregando" class="painel-carregando">Carregando sua área...</p>
+      <p id="painelAviso" class="painel-aviso" hidden role="status"></p>
+
+      <div id="painelConteudo" hidden>
+        <header class="painel-topo">
+          <p id="painelSaudacao" class="painel-ola">Olá</p>
+          <h1>Sua área</h1>
+          <p class="painel-sub">Acompanhe a proposta, os documentos e os dados de contato.</p>
+        </header>
+
+        <section class="painel-resumo" aria-label="Resumo da proposta">
+          <article class="painel-card">
+            <p class="painel-kicker">Situação</p>
+            <p id="painelStatus" class="painel-status">—</p>
+            <p id="painelDesde" class="painel-meta"></p>
+          </article>
+          <article class="painel-card painel-card-plano" id="painelPlanoCard">
+            <p class="painel-kicker">Plano desejado</p>
+            <p id="painelPlano" class="painel-plano">—</p>
+            <p class="painel-meta">Pode ser alterado enquanto a proposta está em andamento.</p>
+          </article>
+          <article class="painel-card">
+            <p class="painel-kicker">Referência</p>
+            <p id="painelReferencia" class="painel-ref">—</p>
+            <p class="painel-meta">Use este código ao falar com a equipe.</p>
+          </article>
+        </section>
+
+        <div class="painel-grade">
+          <section class="painel-bloco">
+            <h2>Dados pessoais</h2>
+            <p class="painel-legenda">Nome, e-mail e nascimento ficam como foram enviados no cadastro.</p>
+            <dl class="painel-leitura">
+              <div><dt>Nome</dt><dd id="painelNome">—</dd></div>
+              <div><dt>E-mail</dt><dd id="painelEmail">—</dd></div>
+              <div><dt>Nascimento</dt><dd id="painelNascimento">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="painel-bloco">
+            <h2>Documentos</h2>
+            <p class="painel-legenda">Arquivos enviados com a proposta.</p>
+            <ul id="painelDocumentos" class="painel-documentos"></ul>
+          </section>
+        </div>
+
+        <section class="painel-bloco">
+          <h2>Contato e endereço</h2>
+          <p class="painel-legenda">Atualize telefone, plano e endereço. O CEP completa a rua, o bairro e a cidade.</p>
+
+          <p id="painelSemProposta" class="painel-vazio" hidden>
+            Você ainda não enviou um cadastro.
+            <a href="index.html#cadastro" id="painelIrCadastro">Preencher cadastro</a>
+          </p>
+
+          <form id="formPainelDados" class="form-painel" hidden novalidate>
+            <h3 class="painel-secao">Contato</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="painelTelefone">Telefone / WhatsApp *</label>
+                <input type="tel" id="painelTelefone" name="telefone" required maxlength="15" autocomplete="tel">
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label for="painelPlanoSelect">Plano desejado *</label>
+                <select id="painelPlanoSelect" name="plano" required>
+                  <option value="Empresarial">Empresarial</option>
+                  <option value="Bronze">Bronze</option>
+                  <option value="Prata">Prata</option>
+                  <option value="Ouro">Ouro</option>
+                  <option value="Diamante">Diamante</option>
+                  <option value="Platinum">Platinum</option>
+                </select>
+              </div>
+            </div>
+
+            <h3 class="painel-secao">Endereço</h3>
+            <div class="form-row">
+              <div class="form-group form-sm">
+                <label for="painelCep">CEP *</label>
+                <input type="text" id="painelCep" name="cep" required maxlength="9" inputmode="numeric" autocomplete="postal-code">
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group form-grow">
+                <label for="painelRua">Rua / Avenida *</label>
+                <input type="text" id="painelRua" name="rua" required autocomplete="street-address">
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group form-sm">
+                <label for="painelNumero">Número *</label>
+                <input type="text" id="painelNumero" name="numero" required>
+                <span class="form-error"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="painelComplemento">Complemento</label>
+                <input type="text" id="painelComplemento" name="complemento">
+              </div>
+              <div class="form-group">
+                <label for="painelBairro">Bairro *</label>
+                <input type="text" id="painelBairro" name="bairro" required>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label for="painelCidade">Cidade *</label>
+                <input type="text" id="painelCidade" name="cidade" required autocomplete="address-level2">
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group form-sm">
+                <label for="painelEstado">UF *</label>
+                <select id="painelEstado" name="estado" required>
+                  <option value="">UF</option>
+                  <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+                  <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+                  <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+                  <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                  <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+                  <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+                  <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+                  <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                  <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+                </select>
+                <span class="form-error"></span>
+              </div>
+            </div>
+
+            <h3 class="painel-secao">Observações</h3>
+            <div class="form-group form-full">
+              <label for="painelObservacoes">Algo que a equipe precise saber</label>
+              <textarea id="painelObservacoes" name="observacoes" rows="3"></textarea>
+            </div>
+            <div class="painel-salvar">
+              <button type="submit" class="btn btn-primary btn-submit">
+                <span class="btn-text">Salvar alterações</span>
+                <span class="btn-loading" hidden>Salvando...</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="painel-conta">
+          <div>
+            <h2>Sua conta</h2>
+            <p>Baixe uma cópia dos seus dados ou encerre a conta. A exclusão anonimiza a proposta e não pode ser desfeita.</p>
+          </div>
+          <div class="painel-acoes">
+            <button type="button" class="btn btn-outline" id="painelExportar">Baixar meus dados</button>
+            <button type="button" class="btn btn-perigo" id="painelExcluir">Excluir minha conta</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/script.js?v=nav-nome"></script>
+</body>
+</html>

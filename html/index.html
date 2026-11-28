@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=header-fixo">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 52'><circle cx='24' cy='11' r='7' fill='%23fff'/><path d='M24 7.5v7M20.5 11h7' stroke='%2300786c' stroke-width='2.2' stroke-linecap='round'/><circle cx='24' cy='32' r='18' fill='%2300786c'/><text x='24' y='37' text-anchor='middle' fill='white' font-family='Arial' font-size='13' font-weight='700'>SM</text></svg>">
   <script type="application/ld+json">
   {
@@ -66,9 +66,7 @@
 </head>
 <body>
   <a href="#conteudo-principal" class="skip-link">Ir para o conteúdo</a>
-  <!-- Hero -->
-  <section class="hero">
-    <header class="header" id="topo">
+  <header class="header" id="topo">
       <nav class="nav container">
         <a href="#topo" class="logo" aria-label="Saúde Mais — Página inicial">
           <svg class="logo-icon" viewBox="0 0 48 52" aria-hidden="true">
@@ -95,7 +93,32 @@
           <li><a href="#depoimentos">Depoimentos</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="#cadastro" class="btn btn-sm btn-nav-cadastro">Cadastre-se</a></li>
-          <li><a href="#entrar" class="btn btn-sm btn-nav-entrar">Entrar</a></li>
+          <li class="nav-entrar">
+            <button type="button" class="btn btn-sm btn-nav-entrar" aria-expanded="false" aria-controls="formEntrar" aria-haspopup="dialog">Entrar</button>
+            <form class="form-entrar entrar-popover" id="formEntrar" hidden novalidate>
+              <p class="entrar-popover-titulo" id="entrarTitulo">Já tem cadastro? <em>Entre</em></p>
+              <p class="entrar-popover-sub" id="entrarSubtitulo">Acesse sua conta para acompanhar sua proposta e dados de plano.</p>
+              <div class="form-group form-full">
+                <label for="loginEmail">E-mail *</label>
+                <input type="email" id="loginEmail" name="loginEmail" required placeholder="seu@email.com" autocomplete="email">
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group form-full">
+                <label for="loginSenha">Senha *</label>
+                <input type="password" id="loginSenha" name="loginSenha" required minlength="8" placeholder="Sua senha" autocomplete="current-password">
+                <span class="form-error"></span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-submit">
+                <span class="btn-text">Entrar</span>
+                <span class="btn-loading" hidden>Entrando...</span>
+              </button>
+              <div class="form-submit-error" id="loginError" hidden role="alert"></div>
+              <p class="entrar-footer">
+                Ainda não tem conta?
+                <a href="#cadastro">Cadastre-se gratuitamente</a>
+              </p>
+            </form>
+          </li>
         </ul>
         <button type="button" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -103,6 +126,8 @@
       </nav>
     </header>
 
+  <!-- Hero -->
+  <section class="hero">
     <div class="hero-carousel" id="heroCarousel" aria-hidden="true">
       <div class="hero-carousel-track">
         <div class="hero-slide active" data-caption="Famílias protegidas" data-sub="Cuidado que abraça quem você ama">
@@ -477,42 +502,6 @@
     </div>
   </section>
 
-  <!-- Entrar -->
-  <section class="section entrar" id="entrar">
-    <div class="container entrar-wrap">
-      <div class="section-header">
-        <span class="section-tag">Área do cliente</span>
-        <h2>Já tem cadastro? <em>Entre</em></h2>
-        <p>Acesse sua conta para acompanhar sua proposta e dados de plano.</p>
-      </div>
-
-      <form class="form-entrar" id="formEntrar" novalidate>
-        <div class="form-group form-full">
-          <label for="loginEmail">E-mail *</label>
-          <input type="email" id="loginEmail" name="loginEmail" required placeholder="seu@email.com" autocomplete="email">
-          <span class="form-error"></span>
-        </div>
-        <div class="form-group form-full">
-          <label for="loginSenha">Senha *</label>
-          <input type="password" id="loginSenha" name="loginSenha" required minlength="8" placeholder="Sua senha" autocomplete="current-password">
-          <span class="form-error"></span>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-submit">
-          <span class="btn-text">Entrar</span>
-          <span class="btn-loading" hidden>Entrando...</span>
-        </button>
-
-        <div class="form-submit-error" id="loginError" hidden role="alert"></div>
-
-        <p class="entrar-footer">
-          Ainda não tem conta?
-          <a href="#cadastro">Cadastre-se gratuitamente</a>
-        </p>
-      </form>
-    </div>
-  </section>
-
   <!-- Cadastro -->
   <section class="section cadastro" id="cadastro">
     <div class="container cadastro-wrap">
@@ -838,6 +827,6 @@
     ]
   }
   </script>
-  <script src="../js/script.js"></script>
+  <script src="../js/script.js?v=nav-nome"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPlanSelection();
   initFormValidation();
   initLoginForm();
+  initClientArea();
 });
 
 /* Hero Carousel */
@@ -82,6 +83,7 @@ function initNavigation() {
   const header = document.querySelector('.header');
   const toggle = document.querySelector('.nav-toggle');
   const navLinks = document.querySelector('.nav-links');
+  if (!header || !toggle || !navLinks) return;
 
   const getScrollTop = () =>
     window.pageYOffset
@@ -89,26 +91,45 @@ function initNavigation() {
     || document.body.scrollTop
     || 0;
 
-  let hasScrolled = false;
   const SCROLL_THRESHOLD = 40;
 
   const updateHeader = () => {
-    if (getScrollTop() > SCROLL_THRESHOLD) {
-      hasScrolled = true;
+    header.classList.toggle('scrolled', getScrollTop() > SCROLL_THRESHOLD);
+  };
+
+  const entrarBtn = navLinks.querySelector('.btn-nav-entrar');
+  const entrarForm = document.getElementById('formEntrar');
+
+  const closeEntrar = () => {
+    if (!entrarForm || entrarForm.hidden) return;
+    entrarForm.hidden = true;
+    entrarBtn?.setAttribute('aria-expanded', 'false');
+  };
+
+  const openEntrar = () => {
+    if (!entrarForm) return;
+    entrarForm.hidden = false;
+    entrarBtn?.setAttribute('aria-expanded', 'true');
+    const email = entrarForm.querySelector('#loginEmail');
+    email?.focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 768px)').matches && entrarBtn) {
+      navLinks.scrollTop = Math.max(0, entrarBtn.offsetTop - 8);
     }
-    header.classList.toggle('scrolled', hasScrolled);
   };
 
   const closeMenu = () => {
     navLinks.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
+    closeEntrar();
   };
 
   const scrollToTarget = (target) => {
-    hasScrolled = true;
-    header.classList.add('scrolled');
+    if (target === header) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
-    const top = target.getBoundingClientRect().top + getScrollTop();
+    const top = target.getBoundingClientRect().top + getScrollTop() - header.offsetHeight;
 
     window.scrollTo({
       top: Math.max(0, top),
@@ -129,6 +150,42 @@ function initNavigation() {
     const isOpen = navLinks.classList.toggle('open');
     toggle.setAttribute('aria-expanded', isOpen);
   });
+
+  if (entrarBtn && entrarForm) {
+    entrarBtn.addEventListener('click', () => {
+      if (localStorage.getItem('saudemais_token')) return;
+      if (entrarForm.hidden) openEntrar();
+      else closeEntrar();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (entrarForm.hidden) return;
+      if (event.target.closest('.nav-entrar')) return;
+      closeEntrar();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || entrarForm.hidden) return;
+      closeEntrar();
+      entrarBtn.focus();
+    });
+
+    entrarForm.querySelector('a[href="#cadastro"]')?.addEventListener('click', () => {
+      closeEntrar();
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        navLinks.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    if (location.hash === '#entrar' && !localStorage.getItem('saudemais_token')) {
+      openEntrar();
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        navLinks.classList.add('open');
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    }
+  }
 
   navLinks.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', (event) => {
@@ -156,6 +213,11 @@ function initMasks() {
   const cep = document.getElementById('cep');
   const nascimento = document.getElementById('nascimento');
 
+  if (!cpf || !telefone || !cep || !nascimento) {
+    bindPainelMasks();
+    return;
+  }
+
   cpf.addEventListener('input', (e) => {
     e.target.value = maskCPF(e.target.value);
   });
@@ -169,6 +231,19 @@ function initMasks() {
   });
 
   cep.addEventListener('input', (e) => {
+    e.target.value = maskCEP(e.target.value);
+  });
+
+  bindPainelMasks();
+}
+
+function bindPainelMasks() {
+  const painelTelefone = document.getElementById('painelTelefone');
+  const painelCep = document.getElementById('painelCep');
+  painelTelefone?.addEventListener('input', (e) => {
+    e.target.value = maskPhone(e.target.value);
+  });
+  painelCep?.addEventListener('input', (e) => {
     e.target.value = maskCEP(e.target.value);
   });
 }
@@ -240,6 +315,10 @@ function maskCEP(value) {
 /* CEP Lookup via ViaCEP */
 function initCepLookup() {
   const cepInput = document.getElementById('cep');
+  if (!cepInput) {
+    bindPainelCepLookup();
+    return;
+  }
 
   cepInput.addEventListener('blur', async () => {
     const cep = cepInput.value.replace(/\D/g, '');
@@ -258,6 +337,30 @@ function initCepLookup() {
       document.getElementById('numero').focus();
     } catch {
       /* silently fail — user can fill manually */
+    }
+  });
+
+  bindPainelCepLookup();
+}
+
+function bindPainelCepLookup() {
+  const painelCep = document.getElementById('painelCep');
+  painelCep?.addEventListener('blur', async () => {
+    const cep = painelCep.value.replace(/\D/g, '');
+    if (cep.length !== 8) return;
+
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const data = await res.json();
+      if (data.erro) return;
+
+      document.getElementById('painelRua').value = data.logradouro || '';
+      document.getElementById('painelBairro').value = data.bairro || '';
+      document.getElementById('painelCidade').value = data.localidade || '';
+      document.getElementById('painelEstado').value = data.uf || '';
+      document.getElementById('painelNumero').focus();
+    } catch {
+      /* o cliente preenche o endereço manualmente */
     }
   });
 }
@@ -327,6 +430,8 @@ function showFormError(errorEl, message) {
 
 function initFormValidation() {
   const form = document.getElementById('formCadastro');
+  if (!form) return;
+
   const successMsg = document.getElementById('formSuccess');
   const errorMsg = document.getElementById('formError');
 
@@ -375,6 +480,10 @@ function initFormValidation() {
 
       if (data.token) {
         localStorage.setItem('saudemais_token', data.token);
+        const profile = await fetchClientProfile().catch(() => null);
+        if (profile) persistClientDisplayName(profile);
+        enterClientArea();
+        return;
       }
 
       form.querySelectorAll('.form-group:not(.form-check)').forEach(group => {
@@ -425,6 +534,13 @@ function initLoginForm() {
   if (!form) return;
 
   const errorMsg = document.getElementById('loginError');
+  const pendingNotice = sessionStorage.getItem('saudemais_login_notice');
+  if (pendingNotice && errorMsg) {
+    sessionStorage.removeItem('saudemais_login_notice');
+    errorMsg.className = 'form-submit-error';
+    errorMsg.hidden = false;
+    errorMsg.textContent = pendingNotice;
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -470,13 +586,9 @@ function initLoginForm() {
 
       if (response.ok && body?.token) {
         localStorage.setItem('saudemais_token', body.token);
-        form.reset();
-        resetSubmitState();
-        if (errorMsg) {
-          errorMsg.hidden = false;
-          errorMsg.className = 'form-success-inline';
-          errorMsg.textContent = 'Login realizado com sucesso! Bem-vindo de volta.';
-        }
+        const profile = await fetchClientProfile().catch(() => null);
+        if (profile) persistClientDisplayName(profile);
+        enterClientArea();
         return;
       }
 
@@ -537,6 +649,10 @@ function validateField(field) {
   } else if (field.id === 'telefone' && field.value.replace(/\D/g, '').length < 10) {
     message = 'Telefone inválido.';
   } else if (field.id === 'cep' && field.value.replace(/\D/g, '').length !== 8) {
+    message = 'CEP inválido.';
+  } else if (field.id === 'painelTelefone' && field.value.replace(/\D/g, '').length < 10) {
+    message = 'Telefone inválido.';
+  } else if (field.id === 'painelCep' && field.value.replace(/\D/g, '').length !== 8) {
     message = 'CEP inválido.';
   } else if (field.id === 'senha' && field.value.length < 8) {
     message = 'A senha deve ter no mínimo 8 caracteres.';
@@ -614,4 +730,369 @@ function isValidCPF(cpf) {
   rest = (sum * 10) % 11;
   if (rest === 10 || rest === 11) rest = 0;
   return rest === parseInt(digits[10]);
+}
+
+const PROPOSAL_STATUS = {
+  pending: 'Proposta recebida',
+  contacted: 'Equipe entrou em contato',
+  qualified: 'Proposta em análise',
+  converted: 'Plano confirmado',
+  rejected: 'Proposta não seguida',
+};
+
+const DOCUMENT_LABELS = {
+  identity: 'Documento de identidade',
+  address_proof: 'Comprovante de residência',
+};
+
+function initClientArea() {
+  const panel = document.getElementById('painelCliente');
+  if (panel) {
+    document.getElementById('formPainelDados')?.addEventListener('submit', saveClientData);
+    document.getElementById('painelExportar')?.addEventListener('click', exportClientData);
+    document.getElementById('painelExcluir')?.addEventListener('click', deleteClientAccount);
+    document.getElementById('painelSair')?.addEventListener('click', signOutClient);
+    openClientDashboard();
+    return;
+  }
+
+  if (localStorage.getItem('saudemais_token')) void markClientNav();
+
+  document.querySelector('.btn-nav-entrar')?.addEventListener('click', (event) => {
+    if (!localStorage.getItem('saudemais_token')) return;
+    event.preventDefault();
+    enterClientArea();
+  });
+}
+
+const CLIENT_NAME_KEY = 'saudemais_client_name';
+
+function clientFirstName(fullName) {
+  if (!fullName || !String(fullName).trim()) return '';
+  return String(fullName).trim().split(/\s+/)[0];
+}
+
+function persistClientDisplayName(data) {
+  const fullName = data?.proposal?.full_name || data?.account?.full_name || '';
+  const firstName = clientFirstName(fullName);
+  if (firstName) localStorage.setItem(CLIENT_NAME_KEY, firstName);
+  return firstName;
+}
+
+function clearClientSession() {
+  localStorage.removeItem('saudemais_token');
+  localStorage.removeItem(CLIENT_NAME_KEY);
+}
+
+function setNavEnterLabel(label) {
+  const navEnter = document.querySelector('.btn-nav-entrar');
+  if (navEnter) navEnter.textContent = label || 'Entrar';
+}
+
+async function fetchClientProfile() {
+  if (!localStorage.getItem('saudemais_token')) return null;
+  const response = await fetch(`${getApiBase()}/api/v1/saudemais/me`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('saudemais_token')}` },
+  });
+  if (!response.ok) return null;
+  return response.json().catch(() => null);
+}
+
+async function markClientNav() {
+  const stored = localStorage.getItem(CLIENT_NAME_KEY);
+  if (stored) {
+    setNavEnterLabel(stored);
+    return;
+  }
+
+  const data = await fetchClientProfile();
+  const firstName = data ? persistClientDisplayName(data) : '';
+  setNavEnterLabel(firstName || 'Minha área');
+}
+
+function enterClientArea() {
+  window.location.href = 'area-cliente.html';
+}
+
+function authHeaders(json = false) {
+  const headers = {
+    Authorization: `Bearer ${localStorage.getItem('saudemais_token') || ''}`,
+  };
+  if (json) headers['Content-Type'] = 'application/json';
+  return headers;
+}
+
+async function openClientDashboard() {
+  const panel = document.getElementById('painelCliente');
+  const content = document.getElementById('painelConteudo');
+  const loading = document.getElementById('painelCarregando');
+  if (!panel) return;
+
+  if (content) content.hidden = true;
+  if (loading) loading.hidden = false;
+
+  if (!localStorage.getItem('saudemais_token')) {
+    if (loading) loading.hidden = true;
+    showPanelNotice('Entre pelo site para abrir esta área.', true);
+    return;
+  }
+
+  try {
+    const response = await fetch(`${getApiBase()}/api/v1/saudemais/me`, {
+      headers: authHeaders(),
+    });
+
+    if (response.status === 401) {
+      showLoginForm('Sua sessão expirou. Entre novamente.');
+      return;
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data?.error?.message || 'Não foi possível abrir sua área.');
+    }
+
+    persistClientDisplayName(data);
+    renderClientDashboard(data);
+    if (loading) loading.hidden = true;
+    if (content) content.hidden = false;
+  } catch (error) {
+    if (loading) loading.hidden = true;
+    if (content) content.hidden = false;
+    showPanelNotice(error?.message || 'Não foi possível carregar sua área.', true);
+  }
+}
+
+function renderClientDashboard(data) {
+  const proposal = data?.proposal;
+  const account = data?.account ?? {};
+
+  const fullName = proposal?.full_name || account.full_name || '';
+  const firstName = fullName.trim().split(/\s+/)[0];
+  document.getElementById('painelSaudacao').textContent = firstName ? `Olá, ${firstName}` : 'Olá';
+  document.getElementById('painelNome').textContent = fullName || '—';
+  document.getElementById('painelEmail').textContent = account.email || '—';
+  document.getElementById('painelNascimento').textContent = formatDateBr(proposal?.birth_date);
+
+  const status = document.getElementById('painelStatus');
+  status.textContent = proposal
+    ? (PROPOSAL_STATUS[proposal.status] || 'Proposta em andamento')
+    : 'Sem proposta';
+  status.className = `painel-status is-${proposal?.status || 'empty'}`;
+
+  const planCard = document.getElementById('painelPlanoCard');
+  const planName = proposal?.plan_type || '';
+  planCard.className = `painel-card painel-card-plano is-${planName.toLowerCase() || 'vazio'}`;
+  document.getElementById('painelPlano').textContent = planName || '—';
+  document.getElementById('painelReferencia').textContent = proposal?.id || '—';
+  document.getElementById('painelDesde').textContent = proposal?.created_at
+    ? `Enviada em ${formatDateBr(proposal.created_at)}`
+    : 'Ainda sem envio';
+
+  const empty = document.getElementById('painelSemProposta');
+  const form = document.getElementById('formPainelDados');
+  if (proposal) {
+    empty.hidden = true;
+    form.hidden = false;
+    document.getElementById('painelTelefone').value = maskPhone(proposal.phone || '');
+    document.getElementById('painelPlanoSelect').value = proposal.plan_type || 'Ouro';
+    document.getElementById('painelCep').value = maskCEP(proposal.cep || '');
+    document.getElementById('painelRua').value = proposal.street || '';
+    document.getElementById('painelNumero').value = proposal.number || '';
+    document.getElementById('painelComplemento').value = proposal.complement || '';
+    document.getElementById('painelBairro').value = proposal.neighborhood || '';
+    document.getElementById('painelCidade').value = proposal.city || '';
+    document.getElementById('painelEstado').value = proposal.state || '';
+    document.getElementById('painelObservacoes').value = proposal.notes || '';
+  } else {
+    empty.hidden = false;
+    form.hidden = true;
+  }
+
+  const documents = document.getElementById('painelDocumentos');
+  documents.replaceChildren();
+  const files = proposal?.documents ?? [];
+  if (files.length === 0) {
+    const item = document.createElement('li');
+    item.className = 'painel-doc painel-doc-vazio';
+    item.textContent = 'Nenhum documento enviado.';
+    documents.append(item);
+    return;
+  }
+
+  files.forEach((file) => {
+    const item = document.createElement('li');
+    item.className = 'painel-doc';
+    const label = document.createElement('span');
+    label.className = 'painel-doc-tipo';
+    label.textContent = DOCUMENT_LABELS[file.doc_type] || 'Documento';
+    const link = document.createElement('a');
+    link.href = file.file_url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = file.file_name || 'Abrir arquivo';
+    item.append(label, link);
+    documents.append(item);
+  });
+}
+
+async function saveClientData(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!validateForm(form)) return;
+
+  const submitBtn = form.querySelector('.btn-submit');
+  const btnText = submitBtn.querySelector('.btn-text');
+  const btnLoading = submitBtn.querySelector('.btn-loading');
+  submitBtn.disabled = true;
+  btnText.hidden = true;
+  btnLoading.hidden = false;
+  showPanelNotice('');
+
+  try {
+    const response = await fetch(`${getApiBase()}/api/v1/saudemais/me`, {
+      method: 'PATCH',
+      headers: authHeaders(true),
+      body: JSON.stringify({
+        phone: document.getElementById('painelTelefone').value.replace(/\D/g, ''),
+        plan_type: document.getElementById('painelPlanoSelect').value,
+        cep: document.getElementById('painelCep').value.replace(/\D/g, ''),
+        street: document.getElementById('painelRua').value.trim(),
+        number: document.getElementById('painelNumero').value.trim(),
+        complement: document.getElementById('painelComplemento').value.trim(),
+        neighborhood: document.getElementById('painelBairro').value.trim(),
+        city: document.getElementById('painelCidade').value.trim(),
+        state: document.getElementById('painelEstado').value,
+        notes: document.getElementById('painelObservacoes').value.trim(),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      showLoginForm('Sua sessão expirou. Entre novamente.');
+      return;
+    }
+    if (!response.ok) {
+      throw new Error('Não foi possível salvar os dados. Revise os campos e tente de novo.');
+    }
+    renderClientDashboard(data);
+    showPanelNotice('Dados atualizados.');
+  } catch (error) {
+    showPanelNotice(error?.message || 'Não foi possível salvar os dados.', true);
+  } finally {
+    submitBtn.disabled = false;
+    btnText.hidden = false;
+    btnLoading.hidden = true;
+  }
+}
+
+async function exportClientData() {
+  showPanelNotice('');
+  try {
+    const response = await fetch(`${getApiBase()}/api/v1/lgpd/data-export`, {
+      headers: authHeaders(),
+    });
+    if (response.status === 401) {
+      showLoginForm('Sua sessão expirou. Entre novamente.');
+      return;
+    }
+    if (!response.ok) {
+      throw new Error('Não foi possível baixar seus dados agora.');
+    }
+    const data = await response.json();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'meus-dados-saudemais.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    showPanelNotice('Arquivo dos seus dados gerado.');
+  } catch (error) {
+    showPanelNotice(error?.message || 'Não foi possível baixar seus dados.', true);
+  }
+}
+
+async function deleteClientAccount() {
+  const confirmed = window.confirm('Excluir sua conta e anonimizar a proposta? Essa ação não pode ser desfeita.');
+  if (!confirmed) return;
+
+  showPanelNotice('');
+  try {
+    const response = await fetch(`${getApiBase()}/api/v1/lgpd/data-deletion`, {
+      method: 'POST',
+      headers: authHeaders(true),
+      body: JSON.stringify({ confirm: true }),
+    });
+    if (response.status === 401) {
+      showLoginForm('Sua sessão expirou. Entre novamente.');
+      return;
+    }
+    if (!response.ok) {
+      throw new Error('Não foi possível excluir a conta agora.');
+    }
+    clearClientSession();
+    returnToSite('Sua conta foi excluída e os dados da proposta foram anonimizados.');
+  } catch (error) {
+    showPanelNotice(error?.message || 'Não foi possível excluir a conta.', true);
+  }
+}
+
+async function signOutClient() {
+  const token = localStorage.getItem('saudemais_token');
+  clearClientSession();
+  if (token) {
+    await fetch(`${getApiBase()}/api/v1/auth/signout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => undefined);
+  }
+  returnToSite();
+}
+
+function returnToSite() {
+  window.location.href = 'index.html#entrar';
+}
+
+function showLoginForm(message) {
+  const form = document.getElementById('formEntrar');
+  const panel = document.getElementById('painelCliente');
+  if (!form && panel) {
+    clearClientSession();
+    if (message) sessionStorage.setItem('saudemais_login_notice', message);
+    window.location.href = 'index.html#entrar';
+    return;
+  }
+  if (form) {
+    form.hidden = false;
+    document.querySelector('.btn-nav-entrar')?.setAttribute('aria-expanded', 'true');
+  }
+
+  setNavEnterLabel('Entrar');
+
+  const title = document.getElementById('entrarTitulo');
+  const subtitle = document.getElementById('entrarSubtitulo');
+  if (title) title.innerHTML = 'Já tem cadastro? <em>Entre</em>';
+  if (subtitle) subtitle.textContent = 'Acesse sua conta para acompanhar sua proposta e dados de plano.';
+
+  const errorMsg = document.getElementById('loginError');
+  if (errorMsg && message) {
+    errorMsg.className = 'form-submit-error';
+    errorMsg.hidden = false;
+    errorMsg.textContent = message;
+  }
+}
+
+function showPanelNotice(message, isError = false) {
+  const notice = document.getElementById('painelAviso');
+  if (!notice) return;
+  notice.hidden = !message;
+  notice.textContent = message;
+  notice.classList.toggle('is-error', Boolean(message) && isError);
+}
+
+function formatDateBr(value) {
+  if (!value) return '—';
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return String(value);
+  return `${match[3]}/${match[2]}/${match[1]}`;
 }
