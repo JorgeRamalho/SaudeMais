@@ -1,33 +1,13 @@
-# Saúde Mais
+📌 ## Shop Mix - Sua loja online
 
-Corretora de planos de saúde — site institucional, formulário de proposta, portal do cliente e painel admin de leads.
+🌐 ## Website Link do projeto online: https://shopmix-store.vercel.app/
 
-| | |
-|--|--|
-| **Produção** | https://saudemais-theta.vercel.app/ |
-| **Repositório** | https://github.com/JorgeRamalho/Saudemais |
-| **Documentação** | **[docs/README.md](./docs/README.md)** — pacote canônico 00–11 + conformidade [docs/00-PADRAO-E-CONFORMIDADE.md](./docs/00-PADRAO-E-CONFORMIDADE.md) |
+📂 ## Repositório: https://github.com//JorgeRamalho/SaudeMais.git
 
-## Stack
+💻 ## Tecnologias Html Css JavaScript React Typescript Node.js 📲 ## Funcionalidades
 
-- Front-end: HTML, CSS, JavaScript (estático)
-- Backend principal (site): Platform API — `/api/v1/*`
-- Backend local opcional: `api/` (Node.js, Express, PostgreSQL)
+Fotos e Imaganes Vídeos Layout Website Style
 
-## Execução rápida
+📠 ## Como executar git clone ... npm install npm run dev
 
-```powershell
-.\scripts\run-dev.ps1
-```
-
-Somente o site:
-
-```powershell
-npx serve . -l 5500
-```
-
-Abra `http://localhost:5500/html/index.html` (com a Platform API na URL definida em `meta[name="api-base"]`).
-
-## Autor
-
-**Jorge R. Barbosa** — [LinkedIn](https://www.linkedin.com/in/jorge-r-barbosa-aabb0417b/) · [GitHub](https://github.com/JorgeRamalho)
+💿 ## Autor 📄 Jorge R. Barbosa 💼 LinkedIn: https://www.linkedin.com/in/jorge-ramalho-barbosa-aabb0417b/ 👾 GitHub: https://github.com/JorgeRamalho ☎️ Contato: 41 99143-4153
