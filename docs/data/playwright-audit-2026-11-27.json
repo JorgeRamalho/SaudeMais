@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-11-28T00:22:16.117Z",
+  "tool": "Playwright MCP (browser_run_code_unsafe)",
+  "baseUrl": "http://localhost:5501",
+  "pages": [
+    {
+      "name": "redirect-raiz",
+      "url": "http://localhost:5501/",
+      "status": 200,
+      "finalUrl": "http://localhost:5501/html/index.html",
+      "title": "Saúde Mais | Planos de Saúde com Confiança e Cuidado",
+      "sections": ["sobre", "planos", "coberturas", "depoimentos", "faq", "cadastro"],
+      "forms": ["formEntrar", "formCadastro"],
+      "heroCarousel": true
+    },
+    {
+      "name": "privacidade",
+      "status": 200,
+      "robots": "index, follow",
+      "scripts": []
+    },
+    {
+      "name": "area-cliente",
+      "status": 200,
+      "robots": "noindex",
+      "painelCliente": true,
+      "withoutTokenMessage": "Entre pelo site para abrir esta área."
+    },
+    {
+      "name": "area-do-cliente",
+      "note": "Conteúdo equivalente a area-cliente.html (URL alternativa)"
+    },
+    {
+      "name": "admin-leads",
+      "status": 200,
+      "inlineScript": true
+    }
+  ],
+  "interactions": {
+    "maskCpf": "529.982.247-25",
+    "carouselSlides": 4,
+    "carouselNextIndex": 1,
+    "planButtons": 6,
+    "loginPopoverOpens": true,
+    "loginEmailFocused": true
+  },
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: 404",
+      "context": "area-cliente.html (recurso secundário — investigar rede no DevTools)"
+    }
+  ],
+  "supplementalRun": {
+    "clientAreaNoToken": {
+      "aviso": "Entre pelo site para abrir esta área.",
+      "painelConteudoHidden": true
+    },
+    "adminLoadBtnDisabledWithoutLogin": true
+  }
+}

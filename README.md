@@ -1,24 +1,33 @@
-📌 ## Saúde Mais 🩺 - A melhor coisa da vida 
+# Saúde Mais
 
-🌐 ## Website Link do projeto online https://saudemais-theta.vercel.app/
+Corretora de planos de saúde — site institucional, formulário de proposta, portal do cliente e painel admin de leads.
 
-📂 ## Repositório
-https://github.com//JorgeRamalho/Saudemais.git
+| | |
+|--|--|
+| **Produção** | https://saudemais-theta.vercel.app/ |
+| **Repositório** | https://github.com/JorgeRamalho/Saudemais |
+| **Documentação** | **[docs/README.md](./docs/README.md)** — pacote canônico 00–11 + conformidade [docs/00-PADRAO-E-CONFORMIDADE.md](./docs/00-PADRAO-E-CONFORMIDADE.md) |
 
-💻 ## Tecnologias
-Html Css JavaScript React Typescript Node.js 
+## Stack
 
-📲 ## Funcionalidades
-Fotos e Imaganes Vídeos Layout Website Style
+- Front-end: HTML, CSS, JavaScript (estático)
+- Backend principal (site): Platform API — `/api/v1/*`
+- Backend local opcional: `api/` (Node.js, Express, PostgreSQL)
 
-📠 ## Como executar
+## Execução rápida
 
-### Plug and play (recomendado)
+```powershell
+.\scripts\run-dev.ps1
+```
 
-💿📄 ## Autor: Jorge R. Barbosa 
+Somente o site:
 
-💼 LinkedIn: https://www.linkedin.com/in/jorge-r-barbosa-aabb0417b/ 
+```powershell
+npx serve . -l 5500
+```
 
-👾 GitHub: https://github.com/JorgeRamalho.git 
+Abra `http://localhost:5500/html/index.html` (com a Platform API na URL definida em `meta[name="api-base"]`).
 
-☎️ Contato: 41 99143-4153
+## Autor
+
+**Jorge R. Barbosa** — [LinkedIn](https://www.linkedin.com/in/jorge-r-barbosa-aabb0417b/) · [GitHub](https://github.com/JorgeRamalho)

@@ -1,0 +1,134 @@
+name: E2E
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SAUDEMAIS_SITE_URL: http://127.0.0.1:4173
+  SAUDEMAIS_API_URL: http://127.0.0.1:3000
+
+jobs:
+  smoke:
+    name: Smoke (estático)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install E2E dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        working-directory: e2e
+        run: npm run test:smoke
+
+  integration:
+    name: Integração (cadastro + login)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: smoke
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: platform
+          POSTGRES_PASSWORD: platform_dev
+          POSTGRES_DB: platform
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U platform -d platform"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout Platform API
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PLATFORM_API_REPO || 'JorgeRamalho/platform-api' }}
+          path: platform-api
+          ref: ${{ vars.PLATFORM_API_REF || 'main' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            e2e/package-lock.json
+            platform-api/package-lock.json
+
+      - name: Install Platform API
+        working-directory: platform-api
+        run: npm ci
+
+      - name: Configure Platform API (.env)
+        working-directory: platform-api
+        run: |
+          cp .env.example .env
+          {
+            echo 'DATABASE_URL="postgresql://platform:platform_dev@localhost:5432/platform?schema=public"'
+            echo 'JWT_SECRET="ci-jwt-secret-min-32-chars-long!!"'
+            echo 'ENCRYPTION_KEY="ci-encryption-key-32-chars-x!!"'
+            echo 'CORS_ORIGINS="http://127.0.0.1:4173,http://localhost:4173"'
+            echo 'PUBLIC_BASE_URL="http://127.0.0.1:3000"'
+          } >> .env
+
+      - name: Migrate and seed database
+        working-directory: platform-api
+        run: |
+          npm run db:generate
+          npm run db:migrate:deploy
+          npm run db:seed
+
+      - name: Start Platform API
+        working-directory: platform-api
+        run: |
+          nohup npm run dev > /tmp/platform-api.log 2>&1 &
+          echo $! > /tmp/platform-api.pid
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/api/v1/health; then
+              echo "API healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API failed to start"
+          tail -n 80 /tmp/platform-api.log
+          exit 1
+
+      - name: Install E2E dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run integration tests
+        working-directory: e2e
+        run: npm run test:integration
+
+      - name: API logs on failure
+        if: failure()
+        run: tail -n 120 /tmp/platform-api.log || true

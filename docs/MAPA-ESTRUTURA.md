@@ -1,5 +1,7 @@
 # Mapa de Estrutura — Projeto Saúde Mais
 
+> **Snapshot histórico (07/08/2026).** Para a árvore atual, módulos E2E, CI e Platform API, use [11-INVENTARIO-ARTEFATOS](./11-INVENTARIO-ARTEFATOS.md).
+
 > Última atualização: 07/08/2026  
 > Escopo: mapeamento da pasta raiz, componentes internos e relação com o ecossistema externo.
 

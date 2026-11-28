@@ -5,6 +5,28 @@
 
 ---
 
+## Status de execução (reconciliação 27/11/2026)
+
+Itens da **Fase 1** já implementados no código (documentados em [09-SEO-LGPD](./09-SEO-LGPD-E-COMPLIANCE.md)):
+
+- [x] Canonical, Open Graph, Twitter Card, `meta robots`
+- [x] `robots.txt` e `sitemap.xml`
+- [x] `alt` no carrossel hero
+- [x] Skip link
+- [x] Página `privacidade.html` + link no footer e formulário
+- [x] Seção FAQ + JSON-LD `FAQPage`
+- [x] Links de redes sociais com URLs (não `href="#"`)
+- [x] Suite E2E Playwright + CI (`.github/workflows/e2e.yml`)
+- [x] Pacote documental 00–11
+
+Pendências reais de **negócio/conteúdo** (não bloqueiam o pacote documental):
+
+- [ ] CNPJ, ANS, WhatsApp e e-mails corporativos definitivos
+- [ ] `api-base` e canonical alinhados ao domínio de produção final
+- [ ] Otimização WebP/`srcset` e asset OG dedicado (performance)
+
+---
+
 ## Fase 1 — Correções rápidas (1–2 dias)
 
 Objetivo: resolver lacunas críticas sem alterar arquitetura.

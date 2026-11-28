@@ -4,9 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:cadastro-paralelo": "node cadastro-paralelo.mjs"
+    "test": "playwright test",
+    "test:smoke": "playwright test --project=smoke",
+    "test:integration": "playwright test --project=integration",
+    "test:cadastro-paralelo": "node cadastro-paralelo.mjs",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
   },
   "devDependencies": {
-    "playwright": "^1.51.0"
+    "@playwright/test": "^1.52.0",
+    "playwright": "^1.52.0"
   }
 }

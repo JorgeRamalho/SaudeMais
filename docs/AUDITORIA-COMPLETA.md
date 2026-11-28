@@ -1,5 +1,7 @@
 # Auditoria Completa — Saúde Mais
 
+> **Documento histórico (07/08/2026).** Várias conclusões abaixo foram superadas pelo código e pela documentação canônica: [09-SEO-LGPD-E-COMPLIANCE](./09-SEO-LGPD-E-COMPLIANCE.md), [08-RELATORIO-PLAYWRIGHT](./08-RELATORIO-PLAYWRIGHT.md), [00-PADRAO-E-CONFORMIDADE](./00-PADRAO-E-CONFORMIDADE.md). Mantido apenas como registro da auditoria original.
+
 > Data: 07/08/2026  
 > Método: Análise estática de código + varredura Playwright em `http://127.0.0.1:5502/html/index.html`  
 > Viewports testados: Desktop 1440×900, Tablet 768×1024, Mobile 375×812

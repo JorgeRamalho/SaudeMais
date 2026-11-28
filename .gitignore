@@ -6,3 +6,5 @@ desktop.ini
 .env.*
 node_modules/
 package-lock.json
+!e2e/package-lock.json
+!api/package-lock.json
